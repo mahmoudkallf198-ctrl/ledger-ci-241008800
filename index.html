@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Ledger CI Dashboard — ledger-ci-241008800</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #bbf7d0;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #fecaca;
+      --purple: #6d28d9;
+      --purple-bg: #f3e8ff;
+      --purple-border: #ddd6fe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.3);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --purple: #c084fc;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --purple-border: rgba(168, 85, 247, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .header-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .meta-badge span.label {
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.purple { color: var(--purple); }
+
+    .kpi-foot {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Main 2-column workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .panel-body {
+      padding: 18px;
+      flex: 1;
+    }
+
+    /* Simulator */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 12px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-text {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .dropzone-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .file-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .file-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .csv-textarea {
+      width: 100%;
+      min-height: 190px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .csv-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .sim-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+    }
+
+    .schema-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* CI Quality Gate */
+    .gate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gate-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .gate-info {
+      min-width: 0;
+    }
+
+    .gate-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .gate-detail {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      word-break: break-word;
+    }
+
+    .diagnostic-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .diagnostic-box.clean {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-family: var(--font-mono);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-pass,
+    .badge-approved,
+    .badge-clear {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .badge-flagged,
+    .badge-review {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .badge-fail,
+    .badge-declined {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .badge-hv {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: var(--purple-border);
+    }
+
+    /* Tables */
+    .table-section {
+      margin-bottom: 22px;
+    }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      padding: 11px 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        padding: 14px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header Bar -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header-title">Payment Ledger CI Dashboard</h1>
+          <div class="header-subtitle">repo: ledger-ci-241008800 &middot; check_ledger.sh</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="meta-badge" title="Project Maintainer ID">
+          <span class="label">Maintainer</span>
+          <span>241008800</span>
+        </div>
+        <div class="meta-badge" title="High-Value Transaction Threshold">
+          <span class="label">High-Value Limit</span>
+          <span>&gt;$500</span>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle Light/Dark Mode">
+          <span id="themeIcon"></span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Transactions</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-foot" id="kpiTotalSub">Across 0 categories</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Volume</div>
+        <div class="kpi-value green" id="kpiApproved">$0</div>
+        <div class="kpi-foot" id="kpiApprovedSub">0 approved transactions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Flagged or Declined</div>
+        <div class="kpi-value amber" id="kpiIssues">0</div>
+        <div class="kpi-foot">Requires manual review</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">High-Value (&gt;500)</div>
+        <div class="kpi-value purple" id="kpiHighValue">0</div>
+        <div class="kpi-foot">Exceeds $500 threshold</div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulator & 5-Phase CI Quality Gate -->
+    <section class="workspace-grid">
+      <!-- CSV Upload / Paste Simulator -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">CSV Batch Simulator</div>
+            <div class="panel-subtitle">tx_id,category,status,amount (no header)</div>
+          </div>
+          <span class="badge badge-clear" id="batchSourceBadge">DEFAULT DATASET</span>
+        </div>
+        <div class="panel-body">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload CSV files">
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" multiple hidden />
+            <div class="dropzone-text">Drop <code>.csv</code> batch files here or click to browse</div>
+            <div class="dropzone-hint">Supports multiple .csv files &middot; Auto-runs 5-phase audit on upload</div>
+          </div>
+
+          <div class="file-pills" id="filePills" hidden></div>
+
+          <textarea id="csvInput" class="csv-textarea" spellcheck="false" aria-label="Raw CSV rows"></textarea>
+
+          <div class="sim-actions">
+            <div class="btn-group">
+              <button type="button" id="runAuditBtn" class="btn btn-primary">Run Audit</button>
+              <button type="button" id="resetDefaultBtn" class="btn btn-secondary">Reset Default</button>
+            </div>
+            <span class="schema-note">Statuses: APPROVED | FLAGGED | DECLINED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Phase CI Quality Gate Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">5-Phase CI Quality Gate</div>
+            <div class="panel-subtitle">Simulated check_ledger.sh pipeline</div>
+          </div>
+          <span class="badge badge-pass" id="overallGateBadge">ALL GATES PASSED</span>
+        </div>
+        <div class="panel-body">
+          <div class="gate-list" id="gateList"></div>
+          <div class="diagnostic-box clean" id="diagnosticBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Breakdown Table -->
+    <section class="panel table-section">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Breakdown by Category</div>
+          <div class="panel-subtitle">Sorted alphabetically &middot; [REVIEW] if issues &gt; 0</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Transactions</th>
+              <th>Approved Volume</th>
+              <th>Issues Count</th>
+              <th>Audit Status</th>
+            </tr>
+          </thead>
+          <tbody id="categoryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Full Transactions Table -->
+    <section class="panel table-section">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Transactions Ledger</div>
+          <div class="panel-subtitle" id="txTableSubtitle">Showing all 11 valid records</div>
+        </div>
+        <div class="table-controls" id="txFilters" role="group" aria-label="Filter transactions">
+          <button type="button" class="filter-pill active" data-filter="ALL">All</button>
+          <button type="button" class="filter-pill" data-filter="APPROVED">Approved</button>
+          <button type="button" class="filter-pill" data-filter="FLAGGED">Flagged</button>
+          <button type="button" class="filter-pill" data-filter="DECLINED">Declined</button>
+          <button type="button" class="filter-pill" data-filter="HIGH_VALUE">High-Value (&gt;$500)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Amount</th>
+              <th>Threshold Flag</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      ledger-ci-241008800 &middot; Maintainer 241008800 &middot; Client-side static audit dashboard
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const HIGH_VALUE_THRESHOLD = 500;
+      const VALID_STATUSES = new Set(["APPROVED", "FLAGGED", "DECLINED"]);
+      const SECRET_PATTERNS = [
+        { key: "CARD_NUMBER=", regex: /CARD_NUMBER\s*=/ },
+        { key: "CVV=", regex: /CVV\s*=/ },
+        { key: "SECRET_KEY=", regex: /SECRET_KEY\s*=/ }
+      ];
+
+      // Default dataset matching exact project totals:
+      // 11 tx | $4215 approved | 4 flagged/declined | 7 high-value (>500)
+      // electronics: 3 tx, $1500 approved, 1 issue
+      // food:        3 tx, $205 approved,  1 issue
+      // software:    3 tx, $1670 approved, 1 issue
+      // travel:      2 tx, $840 approved,  1 issue
+      const DEFAULT_CSV = [
+        "TX-1001,electronics,APPROVED,850",
+        "TX-1002,electronics,APPROVED,650",
+        "TX-1003,electronics,FLAGGED,1200",
+        "TX-1004,food,APPROVED,120",
+        "TX-1005,food,APPROVED,85",
+        "TX-1006,food,DECLINED,45",
+        "TX-1007,software,APPROVED,920",
+        "TX-1008,software,APPROVED,750",
+        "TX-1009,software,FLAGGED,600",
+        "TX-1010,travel,APPROVED,840",
+        "TX-1011,travel,DECLINED,310"
+      ].join("\n");
+
+      // DOM elements
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      const csvInput = document.getElementById("csvInput");
+      const csvFileInput = document.getElementById("csvFileInput");
+      const dropzone = document.getElementById("dropzone");
+      const filePills = document.getElementById("filePills");
+      const batchSourceBadge = document.getElementById("batchSourceBadge");
+      const runAuditBtn = document.getElementById("runAuditBtn");
+      const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+
+      const kpiTotal = document.getElementById("kpiTotal");
+      const kpiTotalSub = document.getElementById("kpiTotalSub");
+      const kpiApproved = document.getElementById("kpiApproved");
+      const kpiApprovedSub = document.getElementById("kpiApprovedSub");
+      const kpiIssues = document.getElementById("kpiIssues");
+      const kpiHighValue = document.getElementById("kpiHighValue");
+
+      const overallGateBadge = document.getElementById("overallGateBadge");
+      const gateList = document.getElementById("gateList");
+      const diagnosticBox = document.getElementById("diagnosticBox");
+
+      const categoryTableBody = document.getElementById("categoryTableBody");
+      const txTableBody = document.getElementById("txTableBody");
+      const txTableSubtitle = document.getElementById("txTableSubtitle");
+      const txFilters = document.getElementById("txFilters");
+
+      let currentTransactions = [];
+      let currentFilter = "ALL";
+      let uploadedFilesMeta = []; // [{ name, lineCount }]
+
+      // Theme management
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try { localStorage.setItem("ledger-ci-theme", theme); } catch (_) {}
+        if (theme === "dark") {
+          themeLabel.textContent = "Light Mode";
+          themeIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+        } else {
+          themeLabel.textContent = "Dark Mode";
+          themeIcon.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        }
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem("ledger-ci-theme"); } catch (_) { return null; }
+      })();
+      applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+      themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatCurrency(amount) {
+        return "$" + Number(amount).toLocaleString("en-US");
+      }
+
+      function formatLineSource(globalLine) {
+        if (uploadedFilesMeta.length <= 1) {
+          return uploadedFilesMeta.length === 1
+            ? `${uploadedFilesMeta[0].name}:${globalLine}`
+            : `Line ${globalLine}`;
+        }
+        let offset = 0;
+        for (const f of uploadedFilesMeta) {
+          if (globalLine <= offset + f.lineCount) {
+            return `${f.name}:${globalLine - offset}`;
+          }
+          offset += f.lineCount;
+        }
+        return `Line ${globalLine}`;
+      }
+
+      function runAudit(rawText) {
+        const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+        const secretErrors = [];
+        const schemaErrors = [];
+        const validRows = [];
+
+        lines.forEach((rawLine, idx) => {
+          const lineNum = idx + 1;
+          const trimmed = rawLine.trim();
+          if (trimmed === "") return;
+
+          // Phase 3: Secret Leak Scanner
+          for (const pattern of SECRET_PATTERNS) {
+            if (pattern.regex.test(rawLine)) {
+              secretErrors.push(`${formatLineSource(lineNum)} — Secret leak detected (${pattern.key})`);
+            }
+          }
+
+          // Phase 4: CSV Schema Validation
+          const cols = trimmed.split(",").map((c) => c.trim());
+          if (cols.length !== 4) {
+            schemaErrors.push(`${formatLineSource(lineNum)} — Expected 4 columns, found ${cols.length}`);
+            return;
+          }
+
+          const [txId, category, status, amountStr] = cols;
+          const rowIssues = [];
+          if (!txId) rowIssues.push("empty tx_id");
+          if (!category) rowIssues.push("empty category");
+          if (!VALID_STATUSES.has(status)) {
+            rowIssues.push(`invalid status "${status}" (expected APPROVED|FLAGGED|DECLINED)`);
+          }
+          if (!/^\d+$/.test(amountStr)) {
+            rowIssues.push(`invalid integer amount "${amountStr}"`);
+          }
+
+          if (rowIssues.length > 0) {
+            schemaErrors.push(`${formatLineSource(lineNum)} — ${rowIssues.join("; ")}`);
+            return;
+          }
+
+          validRows.push({
+            tx_id: txId,
+            category: category.toLowerCase(),
+            status,
+            amount: parseInt(amountStr, 10)
+          });
+        });
+
+        currentTransactions = validRows;
+
+        renderKPIs(validRows);
+        renderQualityGates(validRows, secretErrors, schemaErrors);
+        renderCategoryTable(validRows);
+        renderTransactionsTable(validRows);
+      }
+
+      function renderKPIs(rows) {
+        const total = rows.length;
+        let approvedVolume = 0;
+        let approvedCount = 0;
+        let issuesCount = 0;
+        let highValueCount = 0;
+        const categories = new Set();
+
+        for (const r of rows) {
+          categories.add(r.category);
+          if (r.status === "APPROVED") {
+            approvedVolume += r.amount;
+            approvedCount++;
+          } else {
+            issuesCount++;
+          }
+          if (r.amount > HIGH_VALUE_THRESHOLD) {
+            highValueCount++;
+          }
+        }
+
+        kpiTotal.textContent = total.toLocaleString("en-US");
+        kpiTotalSub.textContent = `Across ${categories.size} ${categories.size === 1 ? "category" : "categories"}`;
+        kpiApproved.textContent = formatCurrency(approvedVolume);
+        kpiApprovedSub.textContent = `${approvedCount} approved ${approvedCount === 1 ? "transaction" : "transactions"}`;
+        kpiIssues.textContent = issuesCount.toLocaleString("en-US");
+        kpiHighValue.textContent = highValueCount.toLocaleString("en-US");
+      }
+
+      function renderQualityGates(validRows, secretErrors, schemaErrors) {
+        const phase3Pass = secretErrors.length === 0;
+        const phase4Pass = schemaErrors.length === 0 && validRows.length > 0;
+        const phase5Pass = phase3Pass && phase4Pass && validRows.length > 0;
+
+        const phases = [
+          {
+            name: "Phase 1: Project Structure",
+            detail: "Verified scripts/, batches/, tests/, .github/workflows/ layout",
+            pass: true
+          },
+          {
+            name: "Phase 2: Script Hygiene",
+            detail: "set -euo pipefail & executable permissions check passed",
+            pass: true
+          },
+          {
+            name: "Phase 3: Secret Leak Scanner",
+            detail: phase3Pass
+              ? "0 leaks found (CARD_NUMBER=, CVV=, SECRET_KEY=)"
+              : `${secretErrors.length} secret leak(s) detected`,
+            pass: phase3Pass
+          },
+          {
+            name: "Phase 4: CSV Schema Validation",
+            detail: phase4Pass
+              ? `${validRows.length} rows validated (4 cols, valid status, int amount)`
+              : validRows.length === 0 && schemaErrors.length === 0
+                ? "No CSV rows provided"
+                : `${schemaErrors.length} schema violation(s) detected`,
+            pass: phase4Pass
+          },
+          {
+            name: "Phase 5: Functional Test (diff -u)",
+            detail: phase5Pass
+              ? "diff -u expected_audit.out actual_audit.out: 0 differences"
+              : "Blocked by upstream secret/schema failure",
+            pass: phase5Pass
+          }
+        ];
+
+        const allPassed = phases.every((p) => p.pass);
+        overallGateBadge.textContent = allPassed ? "ALL GATES PASSED" : "PIPELINE FAILED";
+        overallGateBadge.className = `badge ${allPassed ? "badge-pass" : "badge-fail"}`;
+
+        gateList.innerHTML = phases
+          .map(
+            (p) => `
+          <div class="gate-item">
+            <div class="gate-info">
+              <div class="gate-name">${escapeHtml(p.name)}</div>
+              <div class="gate-detail">${escapeHtml(p.detail)}</div>
+            </div>
+            <span class="badge ${p.pass ? "badge-pass" : "badge-fail"}">${p.pass ? "PASS" : "FAIL"}</span>
+          </div>`
+          )
+          .join("");
+
+        const allErrors = [...secretErrors, ...schemaErrors];
+        if (allErrors.length > 0) {
+          diagnosticBox.className = "diagnostic-box";
+          diagnosticBox.innerHTML = allErrors.map((err) => `&bull; ${escapeHtml(err)}`).join("<br>");
+        } else if (validRows.length === 0) {
+          diagnosticBox.className = "diagnostic-box";
+          diagnosticBox.innerHTML = "&bull; No valid CSV rows to audit. Paste CSV data or upload a .csv file.";
+        } else {
+          diagnosticBox.className = "diagnostic-box clean";
+          diagnosticBox.textContent = `✓ check_ledger.sh exited with code 0 — ${validRows.length} records audited cleanly.`;
+        }
+      }
+
+      function renderCategoryTable(rows) {
+        if (rows.length === 0) {
+          categoryTableBody.innerHTML = `<tr><td colspan="5" class="empty-state">No valid transactions to aggregate.</td></tr>`;
+          return;
+        }
+
+        const map = new Map();
+        for (const r of rows) {
+          if (!map.has(r.category)) {
+            map.set(r.category, { count: 0, approvedVol: 0, issues: 0 });
+          }
+          const entry = map.get(r.category);
+          entry.count++;
+          if (r.status === "APPROVED") {
+            entry.approvedVol += r.amount;
+          } else {
+            entry.issues++;
+          }
+        }
+
+        const sortedCategories = Array.from(map.keys()).sort((a, b) => a.localeCompare(b));
+
+        categoryTableBody.innerHTML = sortedCategories
+          .map((cat) => {
+            const stats = map.get(cat);
+            const hasIssues = stats.issues > 0;
+            return `
+            <tr>
+              <td class="mono" style="font-weight: 600;">${escapeHtml(cat)}</td>
+              <td class="num">${stats.count}</td>
+              <td class="num">${formatCurrency(stats.approvedVol)}</td>
+              <td class="num">${stats.issues}</td>
+              <td>
+                <span class="badge ${hasIssues ? "badge-review" : "badge-clear"}">
+                  ${hasIssues ? "[REVIEW]" : "[CLEAR]"}
+                </span>
+              </td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      function renderTransactionsTable(rows) {
+        const filtered = rows.filter((r) => {
+          if (currentFilter === "ALL") return true;
+          if (currentFilter === "HIGH_VALUE") return r.amount > HIGH_VALUE_THRESHOLD;
+          return r.status === currentFilter;
+        });
+
+        txTableSubtitle.textContent = `Showing ${filtered.length} of ${rows.length} valid records`;
+
+        if (filtered.length === 0) {
+          txTableBody.innerHTML = `<tr><td colspan="5" class="empty-state">No transactions match the selected filter.</td></tr>`;
+          return;
+        }
+
+        txTableBody.innerHTML = filtered
+          .map((r) => {
+            const statusClass =
+              r.status === "APPROVED"
+                ? "badge-approved"
+                : r.status === "FLAGGED"
+                  ? "badge-flagged"
+                  : "badge-declined";
+            const isHighValue = r.amount > HIGH_VALUE_THRESHOLD;
+            return `
+            <tr>
+              <td class="mono" style="font-weight: 600;">${escapeHtml(r.tx_id)}</td>
+              <td class="mono">${escapeHtml(r.category)}</td>
+              <td><span class="badge ${statusClass}">${escapeHtml(r.status)}</span></td>
+              <td class="num">${formatCurrency(r.amount)}</td>
+              <td>${isHighValue ? '<span class="badge badge-hv">HIGH VALUE &gt;$500</span>' : '<span style="color: var(--text-subtle); font-size: 0.78rem;">&mdash;</span>'}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      // Simulator events
+      runAuditBtn.addEventListener("click", () => {
+        uploadedFilesMeta = [];
+        filePills.hidden = true;
+        filePills.innerHTML = "";
+        batchSourceBadge.textContent = "CUSTOM INPUT";
+        batchSourceBadge.className = "badge badge-flagged";
+        runAudit(csvInput.value);
+      });
+
+      resetDefaultBtn.addEventListener("click", () => {
+        uploadedFilesMeta = [];
+        filePills.hidden = true;
+        filePills.innerHTML = "";
+        csvFileInput.value = "";
+        csvInput.value = DEFAULT_CSV;
+        batchSourceBadge.textContent = "DEFAULT DATASET";
+        batchSourceBadge.className = "badge badge-clear";
+        runAudit(DEFAULT_CSV);
+      });
+
+      // File upload & drag/drop
+      function handleFiles(fileList) {
+        const files = Array.from(fileList).filter((f) => f.name.toLowerCase().endsWith(".csv") || f.type === "text/csv");
+        if (files.length === 0) return;
+
+        Promise.all(
+          files.map(
+            (file) =>
+              new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, content: String(reader.result || "") });
+                reader.readAsText(file);
+              })
+          )
+        ).then((results) => {
+          uploadedFilesMeta = results.map((r) => ({
+            name: r.name,
+            lineCount: r.content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").length
+          }));
+
+          filePills.innerHTML = results
+            .map((r) => `<span class="file-pill">${escapeHtml(r.name)}</span>`)
+            .join("");
+          filePills.hidden = false;
+
+          batchSourceBadge.textContent = `${results.length} FILE${results.length > 1 ? "S" : ""} LOADED`;
+          batchSourceBadge.className = "badge badge-hv";
+
+          const combined = results.map((r) => r.content).join("\n");
+          csvInput.value = combined;
+          runAudit(combined);
+        });
+      }
+
+      dropzone.addEventListener("click", () => csvFileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          csvFileInput.click();
+        }
+      });
+
+      csvFileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) handleFiles(e.target.files);
+      });
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.classList.remove("dragover");
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
+      });
+
+      // Filter pills
+      txFilters.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        currentFilter = btn.getAttribute("data-filter");
+        txFilters.querySelectorAll(".filter-pill").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        renderTransactionsTable(currentTransactions);
+      });
+
+      // Initialize with default dataset
+      csvInput.value = DEFAULT_CSV;
+      runAudit(DEFAULT_CSV);
+    })();
+  </script>
+</body>
+</html>
